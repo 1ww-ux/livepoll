@@ -112,10 +112,15 @@ const Poll = {
   },
 
   async joinParticipant(code) {
-    await Sync.ensureSession();
     const ref = Sync.ref(`polls/${code}/participants/${Sync.sessionId}`);
-    await ref.set({ joinedAt: Sync.serverTime() });
-    await ref.onDisconnect().remove();
+    const disconnect = ref.onDisconnect();
+    disconnect.remove().catch(e => console.warn('[Poll] Could not register disconnect cleanup:', e));
+    try {
+      await ref.set({ joinedAt: Sync.serverTime() });
+    } catch (e) {
+      disconnect.cancel().catch(() => {});
+      throw e;
+    }
   },
 
   // An answer is a string (single choice) or an array of strings (multi choice).
