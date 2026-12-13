@@ -8,18 +8,17 @@ const Sync = {
   currentUser: null,
   authReady: false,
   _authReadyPromise: null,
+  _anonymousSignIn: null,
   _authListeners: [],
 
   async init() {
     if (!SYNC_ENABLED) return false;
+    if (this.auth) return true;
     try {
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       this.db = firebase.database();
       this.auth = firebase.auth();
       this.auth.languageCode = 'zh-CN';
-
-      // Generate fallback anonymous session ID
-      this.sessionId = this.sessionId || ('u' + Math.random().toString(36).slice(2, 9));
 
       // Process any pending redirect sign-in result (fallback)
       this.auth.getRedirectResult().catch(() => {});
@@ -28,11 +27,7 @@ const Sync = {
       this._authReadyPromise = new Promise(resolve => {
         this.auth.onAuthStateChanged(user => {
           this.currentUser = user;
-          if (user) {
-            this.sessionId = user.uid;
-          } else {
-            this.sessionId = 'u' + Math.random().toString(36).slice(2, 9);
-          }
+          this.sessionId = user?.uid || null;
           if (!this.authReady) {
             this.authReady = true;
             resolve(user);
@@ -74,6 +69,19 @@ const Sync = {
     return this._authReadyPromise || Promise.resolve(null);
   },
 
+  async ensureSession() {
+    if (!this.auth && !(await this.init())) throw new Error('Firebase authentication is unavailable');
+    await this.waitForAuth();
+
+    if (!this.auth.currentUser) {
+      this._anonymousSignIn ||= this.auth.signInAnonymously().finally(() => {
+        this._anonymousSignIn = null;
+      });
+      await this._anonymousSignIn;
+    }
+    this.sessionId = this.auth.currentUser.uid;
+  },
+
   async signInWithGoogle() {
     const provider = new firebase.auth.GoogleAuthProvider();
     try {
@@ -108,6 +116,6 @@ const Sync = {
   },
 
   isLoggedIn() {
-    return !!this.currentUser;
+    return !!this.currentUser && !this.currentUser.isAnonymous;
   }
 };

@@ -81,7 +81,7 @@ const App = {
     const profileArea = document.getElementById('userProfile');
     const avatarImg   = document.getElementById('userAvatar');
 
-    if (user) {
+    if (user && !user.isAnonymous) {
       signInBtn.style.display = 'none';
       profileArea.style.display = 'flex';
       avatarImg.src = user.photoURL || '';
@@ -637,8 +637,9 @@ const App = {
       this._paintHostQuestion(q, idx, poll.questions.length);
       this._paintHostTally(q, poll.responses?.[q.id]);
       screen.dataset.multiQ = String(poll.questions.length > 1);
-      document.getElementById('btnResultsPrev').disabled = idx <= 0;
-      document.getElementById('btnResultsNext').disabled = idx >= poll.questions.length - 1;
+      const isHost = !!Sync.sessionId && poll.hostId === Sync.sessionId;
+      document.getElementById('btnResultsPrev').disabled = !isHost || idx <= 0;
+      document.getElementById('btnResultsNext').disabled = !isHost || idx >= poll.questions.length - 1;
     }, () => showUnavailable('无法加载结果，请刷新页面重试。'));
     this.listeners.push(off);
   },
@@ -672,12 +673,26 @@ const App = {
       return;
     }
 
-    if (!Sync.db) await Sync.init();
-    const poll = await Poll.get(code);
-    if (!poll || poll.status === 'ended') {
-      document.getElementById('joinError').style.display = 'block';
+    const showError = message => {
+      const error = document.getElementById('joinError');
+      error.textContent = message;
+      error.style.display = 'block';
       document.getElementById('joinCode').value = code;
       this.showScreen('join');
+    };
+
+    let poll;
+    try {
+      if (!Sync.db) await Sync.init();
+      poll = await Poll.get(code);
+      if (!poll || poll.status === 'ended') {
+        showError('找不到可加入的投票，请检查房间码。');
+        return;
+      }
+      await Poll.joinParticipant(code);
+    } catch (e) {
+      console.error('[App] Failed to join poll:', e);
+      showError('暂时无法加入投票，请稍后重试。');
       return;
     }
 
@@ -685,8 +700,6 @@ const App = {
     this.currentCode = code;
     this.pollData = poll;
     this.myAnswer = null;
-
-    await Poll.joinParticipant(code);
 
     // Watch poll status
     const off = Sync.on(`polls/${code}`, data => {

@@ -6,6 +6,7 @@ const Poll = {
   genId:   () => Math.random().toString(36).slice(2, 9),
 
   async create(title, questions) {
+    await Sync.ensureSession();
     const code = Poll.genCode();
     const poll = {
       code,
@@ -111,9 +112,10 @@ const Poll = {
   },
 
   async joinParticipant(code) {
+    await Sync.ensureSession();
     const ref = Sync.ref(`polls/${code}/participants/${Sync.sessionId}`);
     await ref.set({ joinedAt: Sync.serverTime() });
-    ref.onDisconnect().remove();
+    await ref.onDisconnect().remove();
   },
 
   // An answer is a string (single choice) or an array of strings (multi choice).
