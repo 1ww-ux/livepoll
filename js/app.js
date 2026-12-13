@@ -31,12 +31,11 @@ const App = {
     this._bindShare();
     this._bindMisc();
 
-    if (resultsCode !== null || code) await Sync.waitForAuth();
     if (resultsCode !== null) {
+      await Sync.waitForAuth();
       this.openResultsDisplay(resultsCode);
     } else if (code) {
-      window.history.replaceState({}, '', window.location.pathname);
-      setTimeout(() => this.startJoin(code), 200);
+      this.startJoin(code);
     }
   },
 
@@ -649,12 +648,8 @@ const App = {
   _bindJoin() {
     document.getElementById('btnJoinBack').onclick = () => this.showScreen('home');
 
-    document.getElementById('btnJoinPoll').onclick = async () => {
-      const code = document.getElementById('joinCode').value.trim();
-      const btn  = document.getElementById('btnJoinPoll');
-      btn.textContent = '正在加入…'; btn.disabled = true;
-      await this.startJoin(code);
-      btn.textContent = '加入 →'; btn.disabled = false;
+    document.getElementById('btnJoinPoll').onclick = () => {
+      this.startJoin(document.getElementById('joinCode').value.trim());
     };
 
     document.getElementById('joinCode').addEventListener('keydown', e => {
@@ -668,49 +663,72 @@ const App = {
   },
 
   async startJoin(code) {
-    if (!code || code.length !== 6) {
+    if (!/^\d{6}$/.test(code || '')) {
       this.showScreen('join');
       return;
     }
 
-    const showError = message => {
-      const error = document.getElementById('joinError');
-      error.textContent = message;
-      error.style.display = 'block';
-      document.getElementById('joinCode').value = code;
-      this.showScreen('join');
-    };
+    const btn = document.getElementById('btnJoinPoll');
+    if (btn.disabled) return;
 
-    let poll;
+    const error = document.getElementById('joinError');
+    document.getElementById('joinCode').value = code;
+    error.style.display = 'none';
+    btn.textContent = '正在加入…';
+    btn.disabled = true;
+    this.showScreen('join');
+
+    let timer;
+    const beforeDeadline = (request, message) => Promise.race([
+      request,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Object.assign(new Error(message), { code: 'join/timeout' })), 12000);
+      })
+    ]).finally(() => clearTimeout(timer));
+
     try {
-      if (!Sync.db) await Sync.init();
-      poll = await Poll.get(code);
+      if (!Sync.db && !(await Sync.init())) {
+        throw Object.assign(new Error('Firebase SDK unavailable'), { code: 'join/sdk-unavailable' });
+      }
+
+      const poll = await beforeDeadline(Poll.get(code), '连接投票服务器超时，请切换网络后重试。');
       if (!poll || poll.status === 'ended') {
-        showError('找不到可加入的投票，请检查房间码。');
+        error.textContent = '找不到可加入的投票，请检查房间码。';
+        error.style.display = 'block';
         return;
       }
-      await Poll.joinParticipant(code);
+
+      await beforeDeadline(Sync.ensureSession(), '建立访客会话超时。请尝试用 Safari 或系统浏览器打开此链接。');
+      await beforeDeadline(Poll.joinParticipant(code), '登记参与者超时，请稍后重试。');
+
+      this.role = 'participant';
+      this.currentCode = code;
+      this.pollData = poll;
+      this.myAnswer = null;
+      document.getElementById('waitingRoomCode').textContent = `房间码：${code}`;
+      this.showScreen('waiting');
+
+      const off = Sync.on(`polls/${code}`, data => {
+        if (!data) return;
+        this.pollData = data;
+        this._handlePollChange(data);
+      });
+      this.listeners.push(off);
     } catch (e) {
       console.error('[App] Failed to join poll:', e);
-      showError('暂时无法加入投票，请稍后重试。');
-      return;
+      const messages = {
+        'join/timeout': e.message,
+        'join/sdk-unavailable': '投票组件未加载。请刷新页面，或用系统浏览器打开此链接。',
+        'auth/network-request-failed': '无法连接访客登录服务。请切换网络，或用系统浏览器打开此链接。',
+        'auth/web-storage-unsupported': '此浏览器无法建立访客会话，请用系统浏览器打开此链接。',
+        'PERMISSION_DENIED': '暂时无法登记参与者，请重新打开链接后重试。'
+      };
+      error.textContent = messages[e.code] || '暂时无法加入投票，请稍后重试。';
+      error.style.display = 'block';
+    } finally {
+      btn.textContent = '加入 →';
+      btn.disabled = false;
     }
-
-    this.role = 'participant';
-    this.currentCode = code;
-    this.pollData = poll;
-    this.myAnswer = null;
-
-    // Watch poll status
-    const off = Sync.on(`polls/${code}`, data => {
-      if (!data) return;
-      this.pollData = data;
-      this._handlePollChange(data);
-    });
-    this.listeners.push(off);
-
-    document.getElementById('waitingRoomCode').textContent = `房间码：${code}`;
-    this.showScreen('waiting');
   },
 
   _handlePollChange(poll) {

@@ -74,7 +74,11 @@ const Sync = {
     await this.waitForAuth();
 
     if (!this.auth.currentUser) {
-      this._anonymousSignIn ||= this.auth.signInAnonymously().finally(() => {
+      this._anonymousSignIn ||= this.auth.signInAnonymously().catch(async error => {
+        if (error.code !== 'auth/web-storage-unsupported') throw error;
+        await this.auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+        return this.auth.signInAnonymously();
+      }).finally(() => {
         this._anonymousSignIn = null;
       });
       await this._anonymousSignIn;
