@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      FIREBASE_API_KEY:
+        required: true
 
 permissions:
   contents: read
@@ -23,7 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Inject Firebase API key
-        run: sed -i 's|FIREBASE_API_KEY_PLACEHOLDER|'"${{ secrets.FIREBASE_API_KEY }}"'|' js/config.js
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        run: |
+          if [[ ! "$FIREBASE_API_KEY" =~ ^[A-Za-z0-9_-]+$ || "$FIREBASE_API_KEY" == FIREBASE_API_KEY_PLACEHOLDER ]]; then
+            echo "::error::Configure the FIREBASE_API_KEY Actions secret before deploying."
+            exit 1
+          fi
+          sed -i "s|FIREBASE_API_KEY_PLACEHOLDER|$FIREBASE_API_KEY|" js/config.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
