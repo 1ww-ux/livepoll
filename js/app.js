@@ -13,7 +13,6 @@ const App = {
 
   async init() {
     await Sync.init();
-    await Sync.waitForAuth();
 
     Sync.onAuth(user => this._onAuthStateChanged(user));
 
@@ -21,14 +20,7 @@ const App = {
     const params = new URLSearchParams(window.location.search);
     const resultsCode = params.get('results');
     const code = params.get('join');
-    if (resultsCode !== null) {
-      this.openResultsDisplay(resultsCode);
-    } else if (code) {
-      window.history.replaceState({}, '', window.location.pathname);
-      setTimeout(() => this.startJoin(code), 200);
-    } else {
-      this.showScreen('home');
-    }
+    if (resultsCode === null && !code) this.showScreen('home');
 
     this._bindHome();
     this._bindCreate();
@@ -38,6 +30,14 @@ const App = {
     this._bindDashboard();
     this._bindShare();
     this._bindMisc();
+
+    if (resultsCode !== null || code) await Sync.waitForAuth();
+    if (resultsCode !== null) {
+      this.openResultsDisplay(resultsCode);
+    } else if (code) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setTimeout(() => this.startJoin(code), 200);
+    }
   },
 
   // ── Screen Management ────────────────────────────────
