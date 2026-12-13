@@ -691,10 +691,10 @@ const App = {
     this.showScreen('join');
 
     let timer;
-    const beforeDeadline = (request, message) => Promise.race([
+    const beforeDeadline = (request, message, timeoutMs = 12000) => Promise.race([
       request,
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Object.assign(new Error(message), { code: 'join/timeout' })), 12000);
+        timer = setTimeout(() => reject(Object.assign(new Error(message), { code: 'join/timeout' })), timeoutMs);
       })
     ]).finally(() => clearTimeout(timer));
 
@@ -710,11 +710,21 @@ const App = {
         return;
       }
 
-      await beforeDeadline(Sync.ensureSession(), '建立访客会话超时。请尝试用 Safari 或系统浏览器打开此链接。');
-      await beforeDeadline(Poll.joinParticipant(code, viaHttps), '登记参与者超时，请稍后重试。');
+      let guest;
+      if (!viaHttps) {
+        try {
+          await beforeDeadline(Sync.ensureSession(), '建立访客会话超时。', 4000);
+        } catch (e) {
+          guest = await beforeDeadline(GuestAuth.open(), '无法连接访客身份服务，请换一个网络后重试。');
+        }
+      } else {
+        guest = await beforeDeadline(GuestAuth.open(), '无法连接访客身份服务，请换一个网络后重试。');
+      }
+      await beforeDeadline(Poll.joinParticipant(code, guest), '登记参与者超时，请稍后重试。');
 
       this.role = 'participant';
-      this._participantViaHttps = viaHttps;
+      this._participantViaHttps = !!guest;
+      this._httpsGuest = guest;
       this.currentCode = code;
       this.pollData = poll;
       this.myAnswer = null;
@@ -726,7 +736,7 @@ const App = {
         this.pollData = data;
         this._handlePollChange(data);
       };
-      const off = viaHttps ? Poll.watchViaHttps(code, onPoll) : Sync.on(`polls/${code}`, onPoll);
+      const off = guest ? Poll.watchViaHttps(code, guest, onPoll) : Sync.on(`polls/${code}`, onPoll);
       this.listeners.push(off);
     } catch (e) {
       console.error('[App] Failed to join poll:', e);
@@ -734,10 +744,11 @@ const App = {
         'join/timeout': e.message,
         'join/sdk-unavailable': '投票组件未加载。请刷新页面，或用系统浏览器打开此链接。',
         'auth/network-request-failed': '无法连接访客登录服务。请切换网络，或用系统浏览器打开此链接。',
+        'AbortError': '无法连接访客身份服务，请换一个网络后重试。',
         'auth/web-storage-unsupported': '此浏览器无法建立访客会话，请用系统浏览器打开此链接。',
         'PERMISSION_DENIED': '暂时无法登记参与者，请重新打开链接后重试。'
       };
-      error.textContent = messages[e.code] || '暂时无法加入投票，请稍后重试。';
+      error.textContent = messages[e.code] || messages[e.name] || '暂时无法加入投票，请稍后重试。';
       error.style.display = 'block';
     } finally {
       btn.textContent = '加入 →';
@@ -765,7 +776,7 @@ const App = {
       // Votes and joins also change the poll: redraw only when the question or its options change,
       // and show "submitted" to someone who already answered this question.
       const key = `${idx}|${(q.options || []).join('\u0001')}`;
-      const answered = poll.responses?.[q.id]?.[Sync.sessionId] != null;
+      const answered = poll.responses?.[q.id]?.[this._httpsGuest?.uid || Sync.sessionId] != null;
       const onVote = document.getElementById('screen-vote').classList.contains('active');
       if (answered) {
         if (!document.getElementById('screen-voted').classList.contains('active')) this.showScreen('voted');
@@ -833,7 +844,7 @@ const App = {
         submitBtn.disabled = true;
         container.querySelectorAll('.vote-option').forEach(b => b.disabled = true);
         try {
-          await Poll.submitVote(this.currentCode, q.id, answer, this._participantViaHttps);
+          await Poll.submitVote(this.currentCode, q.id, answer, this._httpsGuest);
         } catch (e) {
           this.myAnswer = null;
           container.querySelectorAll('.vote-option').forEach(b => b.disabled = false);
@@ -861,7 +872,7 @@ const App = {
             b.disabled = true;
           });
           try {
-            await Poll.submitVote(this.currentCode, q.id, opt, this._participantViaHttps);
+            await Poll.submitVote(this.currentCode, q.id, opt, this._httpsGuest);
           } catch (e) {
             this.myAnswer = null;
             container.querySelectorAll('.vote-option').forEach(b => b.disabled = false);
