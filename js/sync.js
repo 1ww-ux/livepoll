@@ -16,6 +16,7 @@ const Sync = {
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       this.db = firebase.database();
       this.auth = firebase.auth();
+      this.auth.languageCode = 'zh-CN';
 
       // Generate fallback anonymous session ID
       this.sessionId = this.sessionId || ('u' + Math.random().toString(36).slice(2, 9));
