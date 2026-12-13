@@ -42,10 +42,10 @@ const Poll = {
   async get(code) { return Sync.get(`polls/${code}`); },
 
 
-  async _https(path, method = 'GET', data, keepalive = false) {
+  async _https(path, method = 'GET', data, guest, keepalive = false) {
     const url = new URL(path + '.json', FIREBASE_CONFIG.databaseURL + '/');
     if (method !== 'GET') {
-      url.searchParams.set('auth', await Sync.auth.currentUser.getIdToken());
+      url.searchParams.set('auth', await guest.getToken());
     }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 9000);
@@ -78,9 +78,9 @@ const Poll = {
     }
   },
 
-  watchViaHttps(code, onPoll) {
+  watchViaHttps(code, guest, onPoll) {
     const pollPath = 'polls/' + code;
-    const participantPath = pollPath + '/participants/' + Sync.sessionId;
+    const participantPath = pollPath + '/participants/' + guest.uid;
     let stopped = false;
     let timer;
     let lastPresence = Date.now();
@@ -91,7 +91,7 @@ const Poll = {
       stopped = true;
       clearTimeout(timer);
       window.removeEventListener('pagehide', onPageHide);
-      this._https(participantPath, 'DELETE', undefined, true).catch(() => {});
+      this._https(participantPath, 'DELETE', undefined, guest, true).catch(() => {});
     };
     const onPageHide = event => { if (!event.persisted) stop(); };
     const refresh = async () => {
@@ -106,7 +106,7 @@ const Poll = {
         if (poll.status === 'ended') {
           stop();
         } else if (Date.now() - lastPresence >= 25000) {
-          await this._https(participantPath, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true });
+          await this._https(participantPath, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true }, guest);
           lastPresence = Date.now();
         }
       } catch (error) {
@@ -187,16 +187,16 @@ const Poll = {
     return `选项 ${list.length + 1}`;
   },
 
-  async submitVote(code, questionId, answer, viaHttps = false) {
-    const path = 'polls/' + code + '/responses/' + questionId + '/' + Sync.sessionId;
-    if (viaHttps) await this._https(path, 'PUT', answer);
+  async submitVote(code, questionId, answer, guest) {
+    const path = 'polls/' + code + '/responses/' + questionId + '/' + (guest?.uid || Sync.sessionId);
+    if (guest) await this._https(path, 'PUT', answer, guest);
     else await Sync.set(path, answer);
   },
 
-  async joinParticipant(code, viaHttps = false) {
-    const path = 'polls/' + code + '/participants/' + Sync.sessionId;
-    if (viaHttps) {
-      await this._https(path, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true });
+  async joinParticipant(code, guest) {
+    const path = 'polls/' + code + '/participants/' + (guest?.uid || Sync.sessionId);
+    if (guest) {
+      await this._https(path, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true }, guest);
       return;
     }
     const ref = Sync.ref(path);
