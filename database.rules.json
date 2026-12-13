@@ -1,12 +1,33 @@
 {
   "rules": {
     "polls": {
-      ".read": true,
-      ".write": true
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && $code.matches(/^[0-9]{6}$/) && newData.exists() && ((!data.exists() && newData.child('hostId').val() === auth.uid && newData.child('code').val() === $code && newData.child('status').val() === 'lobby') || (data.child('hostId').val() === auth.uid && newData.child('hostId').val() === auth.uid && newData.child('code').val() === $code))",
+        "hostId": {
+          ".validate": "newData.isString()"
+        },
+        "participants": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('polls').child($code).child('hostId').exists() && (!newData.exists() || root.child('polls').child($code).child('status').val() !== 'ended')",
+            ".validate": "newData.hasChildren(['joinedAt']) && newData.child('joinedAt').isNumber()"
+          }
+        },
+        "responses": {
+          "$questionId": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('polls').child($code).child('status').val() === 'active' && root.child('polls').child($code).child('participants').child($uid).exists()",
+              ".validate": "newData.isString() || newData.hasChild('0')"
+            }
+          }
+        }
+      }
     },
     "users": {
-      ".read": true,
-      ".write": true
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
