@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LivePoll — Real-time interactive polling for audiences, classrooms & events.">
-  <title>LivePoll — Live Interactive Polls</title>
+  <meta name="description" content="LivePoll — 适用于观众互动、课堂和活动的实时投票工具。">
+  <title>LivePoll — 实时互动投票</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
@@ -32,35 +32,35 @@
               <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 019.5 24c0-1.59.28-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 000 24c0 3.77.9 7.35 2.56 10.54l7.97-5.95z"/>
               <path fill="#EA4335" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 5.95C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Sign in
+            登录
           </button>
           <div id="userProfile" class="user-profile" style="display:none">
             <button class="btn-my-polls" id="btnMyPolls">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
-              My Polls
+              我的投票
             </button>
             <div class="user-avatar-wrap" id="btnUserMenu">
-              <img id="userAvatar" class="user-avatar" src="" alt="avatar">
+              <img id="userAvatar" class="user-avatar" src="" alt="用户头像">
             </div>
           </div>
         </div>
       </div>
       <div class="home-hero">
         <h1 class="hero-title">
-          Real-time polls<br>
-          <em>that move</em><br>
-          audiences.
+          实时投票<br>
+          <em>让观众</em><br>
+          参与进来
         </h1>
-        <p class="hero-sub">Create a poll in seconds. Watch results live.</p>
+        <p class="hero-sub">几秒创建投票，实时查看结果。</p>
       </div>
       <div class="home-actions">
         <button class="btn btn-primary btn-xl" id="btnCreatePoll">
-          <span>Create a Poll</span>
+          <span>创建投票</span>
           <span class="btn-arrow">→</span>
         </button>
         <div class="join-inline">
-          <input type="text" id="homeJoinCode" class="input-code-inline" placeholder="Enter room code" maxlength="6" inputmode="numeric">
-          <button class="btn btn-outline" id="btnHomeJoin">Join</button>
+          <input type="text" id="homeJoinCode" class="input-code-inline" placeholder="输入房间码" maxlength="6" inputmode="numeric">
+          <button class="btn btn-outline" id="btnHomeJoin">加入</button>
         </div>
       </div>
       <div class="home-scroll-hint">
@@ -69,14 +69,14 @@
     </div>
     <div class="home-visual">
       <div class="demo-poll">
-        <div class="demo-q">What's your favourite programming language?</div>
+        <div class="demo-q">你最喜欢哪种编程语言？</div>
         <div class="demo-bars">
           <div class="demo-bar-row"><span>JavaScript</span><div class="demo-bar" style="--w:78%"><span>78%</span></div></div>
           <div class="demo-bar-row"><span>Python</span><div class="demo-bar" style="--w:62%"><span>62%</span></div></div>
           <div class="demo-bar-row"><span>Rust</span><div class="demo-bar" style="--w:34%"><span>34%</span></div></div>
           <div class="demo-bar-row"><span>TypeScript</span><div class="demo-bar" style="--w:55%"><span>55%</span></div></div>
         </div>
-        <div class="demo-badge">🔴 142 live votes</div>
+        <div class="demo-badge">🔴 实时票数：142</div>
       </div>
     </div>
   </div>
@@ -91,8 +91,8 @@
       </div>
     </div>
     <hr class="dropdown-divider">
-    <button class="dropdown-item" id="btnDropdownMyPolls">My Polls</button>
-    <button class="dropdown-item dropdown-signout" id="btnSignOut">Sign Out</button>
+    <button class="dropdown-item" id="btnDropdownMyPolls">我的投票</button>
+    <button class="dropdown-item dropdown-signout" id="btnSignOut">退出登录</button>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -101,15 +101,15 @@
   <div id="screen-dashboard" class="screen">
     <div class="dashboard-layout">
       <div class="screen-header">
-        <button class="btn-back" id="btnBackFromDashboard">← Back</button>
-        <h2 class="screen-title">My Polls</h2>
+        <button class="btn-back" id="btnBackFromDashboard">← 返回</button>
+        <h2 class="screen-title">我的投票</h2>
         <div></div>
       </div>
       <div id="dashboardEmpty" class="dashboard-empty" style="display:none">
         <div class="empty-icon">📊</div>
-        <h3 class="empty-title">No polls yet</h3>
-        <p class="empty-sub">Create your first poll and it will show up here.</p>
-        <button class="btn btn-primary" id="btnEmptyCreate">Create a Poll →</button>
+        <h3 class="empty-title">暂无投票</h3>
+        <p class="empty-sub">创建第一场投票后，它会显示在这里。</p>
+        <button class="btn btn-primary" id="btnEmptyCreate">创建投票 →</button>
       </div>
       <div id="dashboardList" class="dashboard-list"></div>
       <div id="dashboardLoading" class="dashboard-loading">
@@ -127,21 +127,21 @@
     <div class="poll-detail-with-sidebar">
       <div class="poll-detail-layout">
         <div class="screen-header">
-          <button class="btn-back" id="btnBackFromPollDetail">← Back</button>
-          <h2 class="screen-title" id="pollDetailTitle">Poll Results</h2>
+          <button class="btn-back" id="btnBackFromPollDetail">← 返回</button>
+          <h2 class="screen-title" id="pollDetailTitle">投票结果</h2>
           <div></div>
         </div>
         <div class="poll-detail-meta" id="pollDetailMeta"></div>
         <div class="poll-detail-actions" id="pollDetailActions">
           <button class="btn btn-primary btn-sm" id="btnDuplicatePoll">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            Duplicate &amp; Relaunch
+            复制并重新发起
           </button>
         </div>
         <div class="poll-detail-share">
           <button class="btn btn-outline btn-sm" id="btnDetailCopyLink">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            Copy Join Link
+            复制加入链接
           </button>
           <a class="btn btn-outline btn-sm btn-whatsapp" id="btnDetailWhatsApp" href="#" target="_blank">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -155,7 +155,7 @@
         <div id="pollDetailQuestions" class="poll-detail-questions"></div>
       </div>
       <div class="poll-detail-sidebar" id="pollDetailSidebar">
-        <div class="sidebar-label">Scan to join</div>
+        <div class="sidebar-label">扫码加入</div>
         <div id="detailSidebarQr" class="sidebar-qr"></div>
         <div class="sidebar-code" id="detailSidebarCode"></div>
         <p class="sidebar-url" id="detailSidebarUrl"></p>
@@ -168,21 +168,21 @@
   ══════════════════════════════════════ -->
   <div id="screen-create" class="screen">
     <div class="screen-header">
-      <button class="btn-back" id="btnBackFromCreate">← Back</button>
-      <h2 class="screen-title">Create Poll</h2>
+      <button class="btn-back" id="btnBackFromCreate">← 返回</button>
+      <h2 class="screen-title">创建投票</h2>
       <div></div>
     </div>
     <div class="create-body">
       <div class="form-section">
-        <label class="form-label">Poll Title</label>
-        <input type="text" id="pollTitle" class="input-field" placeholder="e.g. Team Kickoff Survey" maxlength="80">
+        <label class="form-label">投票标题</label>
+        <input type="text" id="pollTitle" class="input-field" placeholder="例如：团队启动会调查" maxlength="80">
       </div>
       <div id="questionsList" class="questions-list"></div>
       <button class="btn btn-ghost btn-add-q" id="btnAddQuestion">
-        <span class="plus-icon">+</span> Add Question
+        <span class="plus-icon">+</span> 添加问题
       </button>
       <div class="create-footer">
-        <button class="btn btn-primary btn-full" id="btnLaunchPoll">Launch Poll →</button>
+        <button class="btn btn-primary btn-full" id="btnLaunchPoll">发起投票 →</button>
       </div>
     </div>
   </div>
@@ -194,17 +194,17 @@
     <div class="lobby-layout">
       <div class="lobby-top">
         <div class="lobby-brand"><span class="brand-dot sm"></span> LivePoll</div>
-        <div class="lobby-poll-title" id="lobbyPollTitle">Untitled Poll</div>
+        <div class="lobby-poll-title" id="lobbyPollTitle">未命名投票</div>
       </div>
       <div class="lobby-center">
-        <p class="lobby-instruction">Share this code with your audience</p>
+        <p class="lobby-instruction">请将房间码分享给参与者</p>
         <div class="room-code-display" id="lobbyRoomCode">——</div>
         <div id="lobbyQr" class="qr-wrap"></div>
         <p class="lobby-url" id="lobbyUrl"></p>
         <div class="lobby-share-actions">
           <button class="btn btn-outline btn-sm" id="btnLobbyCopyLink">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            Copy Link
+            复制链接
           </button>
           <a class="btn btn-outline btn-sm btn-whatsapp" id="btnLobbyWhatsApp" href="#" target="_blank">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -219,9 +219,9 @@
       <div class="lobby-bottom">
         <div class="participant-count">
           <span class="live-dot"></span>
-          <span id="lobbyParticipantCount">0</span> participants joined
+          <span id="lobbyParticipantCount">0</span> 人已加入
         </div>
-        <button class="btn btn-primary btn-xl" id="btnStartPoll">Start Poll →</button>
+        <button class="btn btn-primary btn-xl" id="btnStartPoll">开始投票 →</button>
       </div>
     </div>
   </div>
@@ -233,43 +233,43 @@
     <div class="host-layout">
       <div class="host-header">
         <div class="host-meta">
-          <span id="hostStatusBadge" class="live-badge">🔴 LIVE</span>
+          <span id="hostStatusBadge" class="live-badge">🔴 进行中</span>
           <span id="hostRoomCode" class="host-code"></span>
         </div>
-        <div class="host-progress" id="hostProgress">Q1 of 1</div>
+        <div class="host-progress" id="hostProgress">第 1 题 / 共 1 题</div>
         <div class="results-nav" id="resultsNav">
-          <button class="btn btn-outline btn-sm" id="btnResultsPrev" type="button" title="Move everyone back to the previous question">← Prev</button>
-          <button class="btn btn-outline btn-sm" id="btnResultsNext" type="button" title="Move everyone to the next question">Next question →</button>
+          <button class="btn btn-outline btn-sm" id="btnResultsPrev" type="button" title="让所有参与者返回上一题">← 上一题</button>
+          <button class="btn btn-outline btn-sm" id="btnResultsNext" type="button" title="让所有参与者进入下一题">下一题 →</button>
         </div>
         <div class="host-controls">
-          <button class="btn btn-outline btn-sm" id="btnHostCopyResults">Copy results link</button>
-          <button class="btn btn-outline btn-sm" id="btnHostReveal">Show Results</button>
-          <button class="btn btn-primary btn-sm" id="btnHostNext">Next →</button>
+          <button class="btn btn-outline btn-sm" id="btnHostCopyResults">复制结果链接</button>
+          <button class="btn btn-outline btn-sm" id="btnHostReveal">显示结果</button>
+          <button class="btn btn-primary btn-sm" id="btnHostNext">下一题 →</button>
         </div>
         <button class="btn btn-outline btn-sm btn-add-option" id="btnAddOption" type="button"
-                title="Add another option (e.g. one more team) to the current question; votes already cast are kept">+ Add option</button>
+                title="为当前问题添加一个选项（例如多加一支队伍），已投的票会保留">+ 添加选项</button>
         <button class="btn btn-outline btn-sm btn-reset" id="btnResetVotes" type="button"
-                title="Clear every vote in this poll so the room can be used again">↺ Reset poll</button>
+                title="清除本场投票的全部票数，以便再次使用此房间">↺ 重置投票</button>
       </div>
       <div class="host-body-with-sidebar">
         <div class="host-question-body">
           <p id="hostResultsStatus" class="host-results-status" role="status"></p>
-          <h2 class="host-question-text" id="hostQuestionText">Question</h2>
-          <div class="multi-badge" id="hostMultiBadge" style="display:none;">Multiple answers</div>
+          <h2 class="host-question-text" id="hostQuestionText">问题</h2>
+          <div class="multi-badge" id="hostMultiBadge" style="display:none;">可多选</div>
           <div class="vote-count-display">
             <span id="hostVoteCount">0</span>
-            <span class="vote-label">votes</span>
+            <span class="vote-label">票</span>
           </div>
           <div id="hostChart" class="chart-container"></div>
         </div>
         <div class="host-sidebar">
-          <div class="sidebar-label">Scan to join</div>
+          <div class="sidebar-label">扫码加入</div>
           <div id="hostSidebarQr" class="sidebar-qr"></div>
           <div class="sidebar-code" id="hostSidebarCode"></div>
           <p class="sidebar-url" id="hostSidebarUrl"></p>
           <button class="btn btn-outline btn-sm" id="btnHostCopyLink">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            Copy Link
+            复制链接
           </button>
         </div>
       </div>
@@ -285,13 +285,13 @@
         <span class="brand-dot"></span> LivePoll
       </div>
       <div class="join-body">
-        <h2 class="join-title">Join a Poll</h2>
-        <p class="join-sub">Enter the room code shown on screen</p>
+        <h2 class="join-title">加入投票</h2>
+        <p class="join-sub">请输入屏幕上显示的房间码</p>
         <input type="text" id="joinCode" class="input-code-big" placeholder="000000"
                maxlength="6" inputmode="numeric" autocomplete="off">
-        <div id="joinError" class="error-msg" style="display:none">Room not found. Check the code.</div>
-        <button class="btn btn-primary btn-xl btn-full" id="btnJoinPoll">Join →</button>
-        <button class="btn-link" id="btnJoinBack">← Go back</button>
+        <div id="joinError" class="error-msg" style="display:none">找不到房间，请检查房间码。</div>
+        <button class="btn btn-primary btn-xl btn-full" id="btnJoinPoll">加入 →</button>
+        <button class="btn-link" id="btnJoinBack">← 返回</button>
       </div>
     </div>
   </div>
@@ -306,8 +306,8 @@
         <div class="waiting-dot"></div>
         <div class="waiting-dot"></div>
       </div>
-      <h2 class="waiting-title">You're in!</h2>
-      <p class="waiting-sub">Waiting for the host to start the poll…</p>
+      <h2 class="waiting-title">已加入！</h2>
+      <p class="waiting-sub">正在等待主持人开始投票…</p>
       <div class="waiting-room-code" id="waitingRoomCode"></div>
     </div>
   </div>
@@ -318,14 +318,14 @@
   <div id="screen-vote" class="screen">
     <div class="vote-layout">
       <div class="vote-header">
-        <div class="vote-progress" id="voteProgress">Q1 of 1</div>
+        <div class="vote-progress" id="voteProgress">第 1 题 / 共 1 题</div>
         <div class="vote-room" id="voteRoom"></div>
       </div>
       <div class="vote-body">
-        <h2 class="vote-question" id="voteQuestionText">Question</h2>
-        <p class="vote-hint" id="voteHint" style="display:none;">Select all that apply</p>
+        <h2 class="vote-question" id="voteQuestionText">问题</h2>
+        <p class="vote-hint" id="voteHint" style="display:none;">请选择所有符合的选项</p>
         <div id="voteOptions" class="vote-options"></div>
-        <button class="btn btn-primary btn-full btn-vote-submit" id="btnVoteSubmit" style="display:none;" disabled>Submit</button>
+        <button class="btn btn-primary btn-full btn-vote-submit" id="btnVoteSubmit" style="display:none;" disabled>提交</button>
       </div>
     </div>
   </div>
@@ -336,8 +336,8 @@
   <div id="screen-voted" class="screen">
     <div class="centered-screen">
       <div class="voted-icon">✓</div>
-      <h2 class="voted-title">Answer submitted!</h2>
-      <p class="voted-sub">Waiting for results…</p>
+      <h2 class="voted-title">答案已提交！</h2>
+      <p class="voted-sub">正在等待结果…</p>
     </div>
   </div>
 
@@ -346,10 +346,10 @@
   ══════════════════════════════════════ -->
   <div id="screen-p-results" class="screen">
     <div class="p-results-layout">
-      <div class="p-results-header">Results</div>
+      <div class="p-results-header">投票结果</div>
       <h2 class="p-results-question" id="pResultsQuestion"></h2>
       <div id="pResultsChart" class="chart-container"></div>
-      <p class="p-results-waiting" id="pResultsWaiting">Waiting for next question…</p>
+      <p class="p-results-waiting" id="pResultsWaiting">正在等待下一题…</p>
     </div>
   </div>
 
@@ -359,15 +359,15 @@
   <div id="screen-ended" class="screen">
     <div class="centered-screen">
       <div class="ended-icon">🎉</div>
-      <h2 class="ended-title">Poll Complete!</h2>
-      <p class="ended-sub">Thanks for participating.</p>
-      <button class="btn btn-primary" id="btnEndedHome">Back to Home</button>
+      <h2 class="ended-title">投票已结束！</h2>
+      <p class="ended-sub">感谢参与。</p>
+      <button class="btn btn-primary" id="btnEndedHome">返回首页</button>
     </div>
   </div>
 
   <!-- Scan-to-join panel for participant screens on a big screen (projector) -->
-  <aside id="joinSidePanel" class="join-side-panel" aria-label="Scan to join this poll" hidden>
-    <div class="sidebar-label">Scan to join</div>
+  <aside id="joinSidePanel" class="join-side-panel" aria-label="扫码加入本场投票" hidden>
+    <div class="sidebar-label">扫码加入</div>
     <div id="joinSideQr" class="sidebar-qr"></div>
     <div class="sidebar-code" id="joinSideCode"></div>
     <p class="sidebar-url" id="joinSideUrl"></p>
@@ -375,7 +375,7 @@
 
 </div><!-- /#app -->
 
-<footer class="powered-by">Powered by <a href="https://www.tertiarycourses.com.sg/" target="_blank" rel="noopener noreferrer">Tertiary Infotech Academy Pte Ltd</a></footer>
+<footer class="powered-by">由 <a href="https://www.tertiarycourses.com.sg/" target="_blank" rel="noopener noreferrer">Tertiary Infotech Academy Pte Ltd</a> 提供支持</footer>
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -385,10 +385,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="js/config.js?v=7"></script>
-<script src="js/sync.js?v=8"></script>
-<script src="js/poll.js?v=10"></script>
+<script src="js/sync.js?v=9"></script>
+<script src="js/poll.js?v=11"></script>
 <script src="js/charts.js?v=8"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 
 </body>
 </html>

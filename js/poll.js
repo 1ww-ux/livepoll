@@ -9,7 +9,7 @@ const Poll = {
     const code = Poll.genCode();
     const poll = {
       code,
-      title: title || 'Untitled Poll',
+      title: title || '未命名投票',
       hostId: Sync.sessionId,
       status: 'lobby',         // lobby | active | showing_results | ended
       currentQuestion: 0,
@@ -97,13 +97,13 @@ const Poll = {
     return result;
   },
 
-  // "Team A", "Team B" -> "Team C"; otherwise "Option N".
+  // "Team A", "Team B" -> "Team C"; otherwise "选项 N".
   suggestNextOption(options) {
     const list = options || [];
     const last = String(list[list.length - 1] || '');
     const m = last.match(/^(.*?)([A-Y])$/);
     if (m) return m[1] + String.fromCharCode(m[2].charCodeAt(0) + 1);
-    return `Option ${list.length + 1}`;
+    return `选项 ${list.length + 1}`;
   },
 
   async submitVote(code, questionId, answer) {
