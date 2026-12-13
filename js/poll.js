@@ -41,6 +41,86 @@ const Poll = {
 
   async get(code) { return Sync.get(`polls/${code}`); },
 
+
+  async _https(path, method = 'GET', data, keepalive = false) {
+    const url = new URL(path + '.json', FIREBASE_CONFIG.databaseURL + '/');
+    if (method !== 'GET') {
+      url.searchParams.set('auth', await Sync.auth.currentUser.getIdToken());
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch(url, {
+        method, signal: controller.signal, keepalive, cache: 'no-store',
+        body: data === undefined ? undefined : JSON.stringify(data)
+      });
+      if (response.status === 401 || response.status === 403) {
+        throw Object.assign(new Error('Realtime Database denied HTTPS request'), { code: 'PERMISSION_DENIED' });
+      }
+      if (!response.ok) throw new Error('Realtime Database HTTP ' + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  },
+
+  async getForJoin(code) {
+    let timer;
+    try {
+      return await Promise.any([
+        this.get(code).then(poll => ({ poll, viaHttps: false })),
+        new Promise(resolve => { timer = setTimeout(resolve, 1800); })
+          .then(() => this._https('polls/' + code))
+          .then(poll => ({ poll, viaHttps: true }))
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+
+  watchViaHttps(code, onPoll) {
+    const pollPath = 'polls/' + code;
+    const participantPath = pollPath + '/participants/' + Sync.sessionId;
+    let stopped = false;
+    let timer;
+    let lastPresence = Date.now();
+    let previous;
+
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', onPageHide);
+      this._https(participantPath, 'DELETE', undefined, true).catch(() => {});
+    };
+    const onPageHide = event => { if (!event.persisted) stop(); };
+    const refresh = async () => {
+      try {
+        const poll = await this._https(pollPath);
+        if (stopped || !poll) return;
+        const snapshot = JSON.stringify(poll);
+        if (snapshot !== previous) {
+          previous = snapshot;
+          onPoll(poll);
+        }
+        if (poll.status === 'ended') {
+          stop();
+        } else if (Date.now() - lastPresence >= 25000) {
+          await this._https(participantPath, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true });
+          lastPresence = Date.now();
+        }
+      } catch (error) {
+        console.warn('[Poll] HTTPS refresh failed:', error.code || error.name);
+      } finally {
+        if (!stopped) timer = setTimeout(refresh, 2200);
+      }
+    };
+
+    window.addEventListener('pagehide', onPageHide);
+    refresh();
+    return stop;
+  },
+
   async updateStatus(code, status) {
     await Sync.update(`polls/${code}`, { status });
   },
@@ -107,12 +187,19 @@ const Poll = {
     return `选项 ${list.length + 1}`;
   },
 
-  async submitVote(code, questionId, answer) {
-    await Sync.set(`polls/${code}/responses/${questionId}/${Sync.sessionId}`, answer);
+  async submitVote(code, questionId, answer, viaHttps = false) {
+    const path = 'polls/' + code + '/responses/' + questionId + '/' + Sync.sessionId;
+    if (viaHttps) await this._https(path, 'PUT', answer);
+    else await Sync.set(path, answer);
   },
 
-  async joinParticipant(code) {
-    const ref = Sync.ref(`polls/${code}/participants/${Sync.sessionId}`);
+  async joinParticipant(code, viaHttps = false) {
+    const path = 'polls/' + code + '/participants/' + Sync.sessionId;
+    if (viaHttps) {
+      await this._https(path, 'PUT', { joinedAt: Sync.serverTime(), viaHttps: true });
+      return;
+    }
+    const ref = Sync.ref(path);
     const disconnect = ref.onDisconnect();
     disconnect.remove().catch(e => console.warn('[Poll] Could not register disconnect cleanup:', e));
     try {

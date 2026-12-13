@@ -515,11 +515,23 @@ const App = {
     }
 
     // Listen for participant count
-    const off = Sync.on(`polls/${code}/participants`, data => {
-      const count = data ? Object.keys(data).length : 0;
+    let participants = {};
+    const updateCount = () => {
+      const activeSince = Date.now() - 75000;
+      const count = Object.values(participants).filter(entry =>
+        !entry.viaHttps || entry.joinedAt > activeSince
+      ).length;
       document.getElementById('lobbyParticipantCount').textContent = count;
+    };
+    const off = Sync.on(`polls/${code}/participants`, data => {
+      participants = data || {};
+      updateCount();
     });
-    this.listeners.push(off);
+    const refreshCount = setInterval(updateCount, 10000);
+    this.listeners.push(() => {
+      off();
+      clearInterval(refreshCount);
+    });
 
     this.showScreen('lobby');
   },
@@ -691,7 +703,7 @@ const App = {
         throw Object.assign(new Error('Firebase SDK unavailable'), { code: 'join/sdk-unavailable' });
       }
 
-      const poll = await beforeDeadline(Poll.get(code), '连接投票服务器超时，请切换网络后重试。');
+      const { poll, viaHttps } = await beforeDeadline(Poll.getForJoin(code), '连接投票服务器超时，请切换网络后重试。');
       if (!poll || poll.status === 'ended') {
         error.textContent = '找不到可加入的投票，请检查房间码。';
         error.style.display = 'block';
@@ -699,20 +711,22 @@ const App = {
       }
 
       await beforeDeadline(Sync.ensureSession(), '建立访客会话超时。请尝试用 Safari 或系统浏览器打开此链接。');
-      await beforeDeadline(Poll.joinParticipant(code), '登记参与者超时，请稍后重试。');
+      await beforeDeadline(Poll.joinParticipant(code, viaHttps), '登记参与者超时，请稍后重试。');
 
       this.role = 'participant';
+      this._participantViaHttps = viaHttps;
       this.currentCode = code;
       this.pollData = poll;
       this.myAnswer = null;
       document.getElementById('waitingRoomCode').textContent = `房间码：${code}`;
       this.showScreen('waiting');
 
-      const off = Sync.on(`polls/${code}`, data => {
+      const onPoll = data => {
         if (!data) return;
         this.pollData = data;
         this._handlePollChange(data);
-      });
+      };
+      const off = viaHttps ? Poll.watchViaHttps(code, onPoll) : Sync.on(`polls/${code}`, onPoll);
       this.listeners.push(off);
     } catch (e) {
       console.error('[App] Failed to join poll:', e);
@@ -818,7 +832,15 @@ const App = {
         this.myAnswer = answer;
         submitBtn.disabled = true;
         container.querySelectorAll('.vote-option').forEach(b => b.disabled = true);
-        await Poll.submitVote(this.currentCode, q.id, answer);
+        try {
+          await Poll.submitVote(this.currentCode, q.id, answer, this._participantViaHttps);
+        } catch (e) {
+          this.myAnswer = null;
+          container.querySelectorAll('.vote-option').forEach(b => b.disabled = false);
+          syncSubmit();
+          alert('投票未能提交。请稍后重试。');
+          return;
+        }
         setTimeout(() => this.showScreen('voted'), 400);
       };
     } else {
@@ -838,7 +860,15 @@ const App = {
             b.classList.toggle('selected', b === btn);
             b.disabled = true;
           });
-          await Poll.submitVote(this.currentCode, q.id, opt);
+          try {
+            await Poll.submitVote(this.currentCode, q.id, opt, this._participantViaHttps);
+          } catch (e) {
+            this.myAnswer = null;
+            container.querySelectorAll('.vote-option').forEach(b => b.disabled = false);
+            btn.classList.remove('selected');
+            alert('投票未能提交。请稍后重试。');
+            return;
+          }
           setTimeout(() => this.showScreen('voted'), 400);
         };
         container.appendChild(btn);
